@@ -237,19 +237,28 @@ export function memory(win) {
 //
 // The mock-up's stand-in for the server: one code that always works, so a
 // designer can click through, and the limits doc 03 proposes, so each of its
-// messages can be seen. Nothing leaves the browser and no email is sent.
+// messages can be seen. Nothing leaves the browser: no text and no email is
+// sent. The real texts go through Twilio Verify and the backup emails from
+// the app (doc 03, "Signing in"); the mock-up draws both the same way.
 
 export const MOCK_CODE = "246810";
 export const MAX_TRIES = 5;
 
-// MAX_SENDS is how many codes one address may ask for before being told to
-// wait. Doc 03 says "a few times an hour"; four is the mock-up's guess, and
-// the mock-up counts per visit rather than per hour.
+// MAX_SENDS is how many codes one number or address may ask for before being
+// told to wait. Doc 03 says "a few times an hour"; four is the mock-up's
+// guess, and the mock-up counts per visit rather than per hour.
 export const MAX_SENDS = 4;
 
-// KNOWN are the addresses that already have an account: they skip the
-// profile and land on Home as who they are. Any other address signs up.
-export const KNOWN = { "mateo@example.org": "member", "daniel@example.org": "secretary" };
+// KNOWN are the numbers and addresses that already have an account: they skip
+// the profile and land on Home as who they are. Any other signs up. Each man
+// is here by both, because an account is found by either (doc 03); the
+// numbers are data.js's contact() for Mateo and Daniel.
+export const KNOWN = {
+  "+15125550102": "member",
+  "mateo@example.org": "member",
+  "+15125550189": "secretary",
+  "daniel@example.org": "secretary",
+};
 
 // looksLikeEmail is the check a person gets before a code is sent: enough to
 // catch a typo, not a validation of the address, which only the email does.
@@ -257,16 +266,40 @@ export function looksLikeEmail(s) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 }
 
-// sendCode asks for a code for email. A new request replaces the one before
-// it, with its tries and its ten minutes (doc 03), and counts toward the
-// limit.
-export function sendCode(state, email) {
-  const address = email.trim().toLowerCase();
-  const sends = state?.email === address ? state.sends : 0;
+// usPhone reads a number as a person types it, "(512) 555-0102",
+// "512.555.0102" or "+1 512 555 0102", and returns it as Twilio wants it,
+// "+15125550102", or undefined. Only US numbers are texted (doc 03), so a
+// number with another country code is refused here rather than by Twilio,
+// and the screen sends the man to email instead. A letter anywhere means a
+// typo, not a number to be guessed at.
+export function usPhone(s) {
+  if (/[^\d\s().+-]/.test(s)) return undefined;
+  const digits = s.replace(/\D/g, "");
+  const ten = digits.length === 11 && digits[0] === "1" ? digits.slice(1) : digits;
+  if (ten.length !== 10) return undefined;
+  // A US area code and exchange never start with 0 or 1.
+  if (/^[01]/.test(ten) || /^[01]/.test(ten.slice(3))) return undefined;
+  if (s.trim().startsWith("+") && digits.length !== 11) return undefined;
+  return `+1${ten}`;
+}
+
+// showPhone is a stored number as a person reads it: "(512) 555-0102".
+export function showPhone(e164) {
+  const d = e164.slice(2);
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+// sendCode asks for a code, by "text" to a number from usPhone or by "email"
+// to an address. A new request replaces the one before it, with its tries
+// and its ten minutes (doc 03), and counts toward the limit, which is per
+// number or address.
+export function sendCode(state, by, to) {
+  const key = by === "email" ? to.trim().toLowerCase() : to;
+  const sends = state?.to === key ? state.sends : 0;
   if (sends >= MAX_SENDS) {
     return { ok: false, reason: "too-many", state };
   }
-  return { ok: true, state: { email: address, sends: sends + 1, tries: 0, expired: false } };
+  return { ok: true, state: { by, to: key, sends: sends + 1, tries: 0, expired: false } };
 }
 
 // tryCode checks what was typed. "used-up" is the fifth wrong try and after;
@@ -276,7 +309,7 @@ export function tryCode(state, typed) {
   if (state.expired) return { result: "expired", state };
   if (state.tries >= MAX_TRIES) return { result: "used-up", state };
   if (!/^\d{6}$/.test(code)) return { result: "malformed", state };
-  if (code === MOCK_CODE) return { result: "ok", state, account: KNOWN[state.email] };
+  if (code === MOCK_CODE) return { result: "ok", state, account: KNOWN[state.to] };
 
   const next = { ...state, tries: state.tries + 1 };
   return { result: next.tries >= MAX_TRIES ? "used-up" : "wrong", state: next, left: MAX_TRIES - next.tries };

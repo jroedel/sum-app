@@ -90,7 +90,7 @@ project can make one with an existing library. Its claims:
 | `aud` | standard | drop-in forms, and the form's slug |
 | `iat`, `exp` | standard | issued at, and expiry a few minutes later |
 | `name`, `email` | standard (OpenID) | filled in and locked on the form |
-| `email_verified` | standard (OpenID) | `true`: this app's sign-in proves the address |
+| `email_verified` | standard (OpenID) | `true` once he has signed in with a code sent to that address; a man who has only ever signed in by text has an address nobody has checked ([03](03-accounts-and-access.md#open-questions)) |
 | `trust_level` | drop-in forms' own | 1, 2 or 3 ([below](#trust-levels)) |
 
 #### Trust levels

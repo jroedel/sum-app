@@ -13,7 +13,7 @@ The starting point was the branch's brainstorm, photographed in
 | [01 Overview](01-overview.md) | What SUM is, who uses the app, what is in and out of the MVP | outline |
 | [02 Architecture](02-architecture.md) | Installable web app, Go server in Germany, latency, notifications | drafting |
 | **People** (MVP) | | |
-| [03 Accounts and access](03-accounts-and-access.md) | Email code sign-in, newcomers and members, the secretary | drafting |
+| [03 Accounts and access](03-accounts-and-access.md) | Sign-in by texted code (email as backup), newcomers and members, the secretary | drafting |
 | [04 Roster and life groups](04-roster-and-life-groups.md) | Self-maintained profiles, life groups, contact details | drafting |
 | **Operations** (MVP) | | |
 | [05 Apartment schedule](05-apartment-schedule.md) | Who is at the apartment, and when | outline |

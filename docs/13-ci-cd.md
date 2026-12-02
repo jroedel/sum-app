@@ -303,7 +303,7 @@ where it belongs, by **explicit lists**. A key on no list goes nowhere, and
 |---|---|---|---|
 | `DEPLOY_*` | GitHub **secrets**, scoped to the `production` environment | the ssh host, user, port, deploy key, pinned host key | `make secrets-push` |
 | `APP_*` | GitHub **variables**, repository level | host name, port, directory: nothing secret, and readable in a log, which makes a failed deploy debuggable | `make secrets-push` |
-| everything else | `config.toml` on the server, mode 600, over ssh from the developer's machine, then a restart | Twilio, the drop-in forms API key, the identity-signing key, web push keys, the session key | `make secrets-install` |
+| everything else | `config.toml` on the server, mode 600, over ssh from the developer's machine, then a restart | Twilio and its Verify service ID, the drop-in forms API key, the identity-signing key, web push keys, the session key | `make secrets-install` |
 
 Variables stay at **repository level**: a job-level `if: vars.X` cannot see
 environment variables, and eumaeus's deploy was skipped silently because of
@@ -386,7 +386,7 @@ Taken from stewards, mass-intentions and eumaeus, with one name per job.
 | `prod-ports` | free loopback ports on the shared account |
 | `prod-status`, `prod-logs`, `prod-restart` | |
 | `prod-backup`, `prod-pull-backup DEST=` | a backup on the server; a copy on this machine |
-| `prod-texts-check` | Twilio reachable, with the right number |
+| `prod-texts-check` | Twilio reachable, with the right number and the Verify service |
 
 The `deploy` and `prod-*` targets and `secrets-push`/`secrets-install` are
 for **a person at a terminal**. `.claude/settings.json` denies them to agents
