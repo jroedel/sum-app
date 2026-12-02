@@ -91,14 +91,25 @@ storage conventions in `CLAUDE.md`, unless decided otherwise here.
 
 ## Sign-in, technically
 
-A 6-digit code sent by email ([03](03-accounts-and-access.md)). Still to
-decide here: how codes are stored (hashed, never in plain text), how a
-session is kept (a cookie), and how long it lasts on an installed app.
+A 6-digit code sent by text through **Twilio Verify**, or by email as the
+backup ([03](03-accounts-and-access.md#signing-in)).
+
+- **Texted codes are Verify's.** The app asks Verify to send one, and asks
+  it whether what was typed is right; the code itself never reaches the app.
+  Verify needs its own service ID beside the Twilio credentials, a runtime
+  secret like them ([13](13-ci-cd.md)).
+- **Emailed codes are the app's.** It makes them, stores them hashed, never
+  in plain text, and sends them as below.
+- Both lead to the same session. Still to decide here: how a session is kept
+  (a cookie), and how long it lasts on an installed app.
+- **Passkeys are later** ([11](11-later.md)). A passkey is tied to one
+  domain for good, so the domain comes first.
 
 ## Sending email
 
-The sign-in code makes email a requirement for the MVP: if the code doesn't
-arrive, nobody can sign in.
+Email is sign-in's backup ([03](03-accounts-and-access.md#signing-in)): the
+man whose texts aren't reaching him gets his code this way. It is also the
+last resort for notifications, below.
 
 Mail comes from **`sum@schoenstatt.link`** (decided 2026-11-19), a domain
 with a proven reputation and enforced authentication.
@@ -118,7 +129,7 @@ a **request to join a life group**, which goes to the group's mentors
 
 | Channel | What it takes | Catch |
 |---|---|---|
-| **Email** | Already needed for sign-in; from `sum@schoenstatt.link` | Easy to miss |
+| **Email** | Already needed as sign-in's backup; from `sum@schoenstatt.link` | Easy to miss |
 | **Push** | Web push from the Go server, with no paid service | On an iPhone, only if the app is installed to the home screen and the person allowed notifications |
 | **SMS** | **The existing Twilio account and its existing number, whose US carrier campaign is already approved** | A cost per message; credentials to keep on the server |
 
@@ -127,8 +138,11 @@ or an alum, so the costs above are worth paying from the start.
 
 **Which channel** (decided 2026-11-22, for review): **push** if the person
 allowed it, otherwise a **text** if he agreed to texts, otherwise **email**.
-Sign-in codes always go by email. A new sign-up reaches the secretary by
-email as well as in his feed ([03](03-accounts-and-access.md)).
+Sign-in codes are not notifications: they go by text through Twilio Verify,
+or by email when asked, never from the branch's own number
+([03](03-accounts-and-access.md#why-twilio-verify-and-not-the-branchs-own-number)).
+A new sign-up reaches the secretary by email as well as in his feed
+([03](03-accounts-and-access.md)).
 
 The Twilio credentials are runtime secrets. Following `CLAUDE.md`, a person
 puts them on the server from his own machine. They never go through CI and
@@ -140,6 +154,10 @@ US carrier rules, which the approved campaign is bound by, require that a
 person has agreed to receive texts and can stop them by replying STOP. So the
 profile ([04](04-roster-and-life-groups.md)) asks for that agreement beside
 the phone number, and the app respects a STOP that Twilio reports.
+
+A sign-in code needs no such agreement: the man asked for it, on that screen.
+And a STOP to the branch's number doesn't block his codes, which Verify
+sends from other numbers.
 
 ## Offline
 

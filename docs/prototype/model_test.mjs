@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { DEFAULT_ROLE, MAX_SENDS, MOCK_CODE, ROLES, askToJoin, clashes, clashesWith, clock, findSongs, firstDues, fold, outcome, overlaps, isMember, looksLikeEmail, memberNow, memory, requestFor, roleFrom, schedule, sendCode, shownFor, span, standing, tryCode, withRole, years } from "./model.js";
+import { DEFAULT_ROLE, MAX_SENDS, MOCK_CODE, ROLES, askToJoin, clashes, clashesWith, clock, findSongs, firstDues, fold, outcome, overlaps, isMember, looksLikeEmail, memberNow, memory, requestFor, roleFrom, schedule, sendCode, showPhone, shownFor, span, standing, tryCode, usPhone, withRole, years } from "./model.js";
 
 test("the role comes from ?as=, then memory, then the default", () => {
   assert.equal(roleFrom("?as=secretary", "mentor"), "secretary");
@@ -164,20 +164,33 @@ test("an address is checked for a typo before a code is sent", () => {
   }
 });
 
+test("a US number is read however it is typed; anything else is refused", () => {
+  for (const ok of ["(512) 555-0102", "512.555.0102", "512-555-0102", "5125550102", "1 512 555 0102", "+1 (512) 555-0102", " 512 555 0102 "]) {
+    assert.equal(usPhone(ok), "+15125550102", ok);
+  }
+  // Too short, too long, another country, a letter, an area code or
+  // exchange starting with 0 or 1, and a + without the 1.
+  for (const bad of ["", "555-0102", "512 555 01023", "+44 20 7946 0958", "+65 6123 4567", "512 555 O102", "012 555 0102", "512 155 0102", "+512 555 0102"]) {
+    assert.equal(usPhone(bad), undefined, bad);
+  }
+  assert.equal(showPhone("+15125550102"), "(512) 555-0102");
+});
+
 test("asking again replaces the code, and too many asks are refused", () => {
   let s;
   for (let i = 1; i <= MAX_SENDS; i++) {
-    const r = sendCode(s, "Lucas@Example.org");
+    const r = sendCode(s, "email", "Lucas@Example.org");
     assert.ok(r.ok, `ask ${i}`);
     s = r.state;
   }
-  assert.equal(s.email, "lucas@example.org");
-  assert.deepEqual(sendCode(s, "lucas@example.org").reason, "too-many");
-  assert.ok(sendCode(s, "other@example.org").ok, "another address has its own count");
+  assert.deepEqual([s.by, s.to], ["email", "lucas@example.org"]);
+  assert.deepEqual(sendCode(s, "email", "lucas@example.org").reason, "too-many");
+  assert.ok(sendCode(s, "email", "other@example.org").ok, "another address has its own count");
+  assert.ok(sendCode(s, "text", "+15125550199").ok, "a number has its own count");
 });
 
 test("a code: wrong, then used up after five; right signs in", () => {
-  let s = sendCode(undefined, "lucas@example.org").state;
+  let s = sendCode(undefined, "text", "+15125550199").state;
   let r = tryCode(s, "111111");
   assert.deepEqual([r.result, r.left], ["wrong", 4]);
   for (let i = 0; i < 3; i++) r = tryCode(r.state, "111111");
@@ -186,15 +199,22 @@ test("a code: wrong, then used up after five; right signs in", () => {
   assert.equal(r.result, "used-up");
   assert.equal(tryCode(r.state, MOCK_CODE).result, "used-up", "even the right code, once used up");
 
-  s = sendCode(r.state, "lucas@example.org").state;
+  s = sendCode(r.state, "text", "+15125550199").state;
   r = tryCode(s, "246 810");
   assert.equal(r.result, "ok");
-  assert.equal(r.account, undefined, "a new address signs up");
-  assert.equal(tryCode(sendCode(undefined, "mateo@example.org").state, MOCK_CODE).account, "member");
+  assert.equal(r.account, undefined, "a new number signs up");
+});
+
+test("an account is found by its number or its address", () => {
+  const as = (by, to) => tryCode(sendCode(undefined, by, to).state, MOCK_CODE).account;
+  assert.equal(as("text", usPhone("(512) 555-0102")), "member");
+  assert.equal(as("email", "Mateo@example.org"), "member");
+  assert.equal(as("text", usPhone("512 555 0189")), "secretary");
+  assert.equal(as("email", "daniel@example.org"), "secretary");
 });
 
 test("a code that is not six digits is not a try; an expired one needs a new code", () => {
-  const s = sendCode(undefined, "lucas@example.org").state;
+  const s = sendCode(undefined, "email", "lucas@example.org").state;
   const r = tryCode(s, "12345");
   assert.equal(r.result, "malformed");
   assert.equal(r.state.tries, 0);

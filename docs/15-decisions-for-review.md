@@ -130,8 +130,8 @@ The decisions are recorded in [04](04-roster-and-life-groups.md#moving-the-branc
   settled). What it may do after the move is a decision of its own; the
   proposal is the same as in the app, nothing more.
 - **A man already signed up by himself** before the import would be entered
-  twice. The endpoint matches on email address and updates instead of adding
-  a second account.
+  twice. The endpoint matches on phone number or email address and updates
+  instead of adding a second account.
 
 ## Pages and songs
 

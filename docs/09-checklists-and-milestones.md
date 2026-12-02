@@ -55,7 +55,7 @@ to the procedure doesn't rewrite the past.
 ### Reminders
 
 A step that is **due soon** and not done sends a reminder by email to whoever
-it falls to. Email is already essential for sign-in
+it falls to. Email is already in the MVP, as sign-in's backup
 ([02](02-architecture.md)), so this adds no new service. Push notifications
 are a later question.
 

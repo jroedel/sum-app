@@ -22,8 +22,8 @@ never makes school, major or graduation year a condition of anything.
 | Field | Notes |
 |---|---|
 | Name | |
-| Email | The sign-in address ([03](03-accounts-and-access.md)) |
-| Phone | With a separate agreement to receive texts ([02](02-architecture.md#texts-need-consent)). Always shown to members; there is no hiding it (2026-11-22, for review) |
+| Phone | The sign-in number: codes come to it by text ([03](03-accounts-and-access.md#signing-in)). A man who signed up by email may leave it empty. Agreeing to receive the branch's texts is a separate question ([02](02-architecture.md#texts-need-consent)). Always shown to members; there is no hiding it (2026-11-22, for review) |
+| Email | Sign-in's backup, and where email notifications go ([03](03-accounts-and-access.md#signing-in)). Required |
 | Life group | |
 | School | Defaults to UT Austin; optional |
 | Major | Optional; editable |

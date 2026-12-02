@@ -32,20 +32,33 @@
   <p class="sum-voice"><span class="sum-plus">+</span> Transforming Hearts with Mary <span class="sum-plus">+</span></p>
 </div>
 
-<p class="mock-note" id="mock-note">In this mock-up the code is always <b class="sum-num">246810</b>, and no email is sent. Any address signs up as a new man; <b>mateo@example.org</b> signs in as a member.</p>
+<p class="mock-note" id="mock-note">In this mock-up the code is always <b class="sum-num">246810</b>, and no text or email is sent. Any US number or address signs up as a new man; <b class="sum-num">(512) 555-0102</b> or <b>mateo@example.org</b> signs in as a member.</p>
 
-<form class="stack" id="step-email" novalidate>
+<form class="stack" id="step-phone" novalidate>
   <h1 class="screen-title">Sign in to SUM</h1>
-  <p class="muted">Enter your email address and we'll send you a code. The first time, this is also how you sign up.</p>
+  <p class="muted">Enter your phone number and we'll text you a code. The first time, this is also how you sign up.</p>
+  <label class="field">Phone number
+    <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required>
+  </label>
+  <p class="field-error" id="phone-error" role="alert" hidden></p>
+  <button class="sum-btn sum-btn--accent sum-btn--block" type="submit">Text me a code</button>
+  <p class="muted">Texts not reaching you, or no US number?</p>
+  <button class="sum-btn sum-btn--quiet sum-btn--block" type="button" id="use-email">Use email instead</button>
+</form>
+
+<form class="stack" id="step-email" novalidate hidden>
+  <h1 class="screen-title">Sign in by email</h1>
+  <p class="muted">Enter your email address and we'll send you a code. If you signed up with your phone, use the address in your profile.</p>
   <label class="field">Email address
     <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
   </label>
   <p class="field-error" id="email-error" role="alert" hidden></p>
-  <button class="sum-btn sum-btn--accent sum-btn--block" type="submit">Send me a code</button>
+  <button class="sum-btn sum-btn--accent sum-btn--block" type="submit">Email me a code</button>
+  <p class="muted"><button class="link-button" type="button" id="use-phone">Use my phone instead</button></p>
 </form>
 
 <form class="stack" id="step-code" novalidate hidden>
-  <h1 class="screen-title">Check your email</h1>
+  <h1 class="screen-title" id="code-title">Check your texts</h1>
   <p class="muted">We sent a 6-digit code to <b id="sent-to"></b>. It works once, for 10 minutes.</p>
   <label class="field">Code
     <input class="code sum-num" type="text" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" pattern="[0-9 ]*">
@@ -55,8 +68,9 @@
   <p class="muted">You'll stay signed in on this phone.</p>
   <div class="row wrap">
     <button class="sum-btn sum-btn--quiet" type="button" id="resend">Send a new code</button>
-    <button class="sum-btn sum-btn--quiet" type="button" id="other-email">Use another address</button>
+    <button class="sum-btn sum-btn--quiet" type="button" id="start-over">Use another number</button>
   </div>
+  <p class="muted" id="no-text"><button class="link-button" type="button" id="code-by-email">No text? Get the code by email</button></p>
   <p class="mock-note"><button class="link-button" type="button" id="expire">Pretend 10 minutes have passed</button></p>
 </form>
 
@@ -73,12 +87,17 @@
     </label>
   </div>
 
-  <label class="field"><span>Phone <span class="optional">optional</span></span>
+  <!-- He signed in with one of these; the profile asks for the other (doc 04). -->
+  <label class="field" id="profile-email">Email
+    <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+    <span class="field-hint">If texts ever stop reaching you, your code can come here instead.</span>
+  </label>
+  <label class="field" id="profile-phone" hidden><span>Phone <span class="optional">optional</span></span>
     <input type="tel" name="phone" autocomplete="tel" inputmode="tel">
   </label>
   <label class="check">
     <input type="checkbox" name="texts">
-    <span>Text me reminders at this number. Reply STOP at any time to stop them.</span>
+    <span>Text me the branch's reminders at <span id="texts-to">this number</span>. Reply STOP at any time to stop them. Sign-in codes come either way.</span>
   </label>
 
   <label class="field"><span>School <span class="optional">optional</span></span>

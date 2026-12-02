@@ -18,8 +18,10 @@ items in [01](01-overview.md#priority).
 
 ### 1. User management ([03](03-accounts-and-access.md))
 
-- As a new man, I want to sign in with a code sent to my email, so that I
+- As a new man, I want to sign in with a code texted to my phone, so that I
   don't need a password and can start using the app at once.
+- As a member abroad over a break whose phone takes no texts, I want the code
+  by email instead, so that I'm not locked out until I'm back.
 - As a member with the app installed on my iPhone, I want to stay signed in
   for months, so that I'm not asked for a code every time I open it.
 - As the secretary, I want to hear of each new sign-up, in my feed and by
@@ -93,15 +95,18 @@ path splits. There is one for each of the five items.
 
 ### 1. Signing in for the first time
 
-1. The man opens the app and sees one field: his email address.
-2. He enters it and asks for a code. The app emails a 6-digit code. If he asks
-   too many times in an hour, the app tells him to wait.
-3. He reads the email and types the code into the app. If it is wrong he tries
-   again, up to 5 times. After that, or after 10 minutes, he asks for a new
-   code.
-4. If this is his first time, the app asks for his profile: name, phone,
-   school, major and year of graduation. Agreeing to receive texts is a
-   separate question.
+1. The man opens the app and sees one field: his phone number. Beneath it
+   is "Use email instead".
+2. He enters it and asks for a code. The app texts a 6-digit code. If he asks
+   too many times in an hour, the app tells him to wait. If the text doesn't
+   come, or he has no US number, he chooses "Use email instead", enters an
+   address, and the code comes by email.
+3. He types the code into the app; his phone may offer it above the keyboard.
+   If it is wrong he tries again, up to 5 times. After that, or after 10
+   minutes, he asks for a new code.
+4. If this is his first time, the app asks for his profile: name, email (or
+   phone, if he signed up by email), school, major and year of graduation.
+   Agreeing to receive the branch's texts is a separate question.
 5. He lands on the home page as a newcomer, which shows the open life groups
    and how to request to join one. He stays signed in on this device.
 6. Meanwhile the secretary hears of the new sign-up, in his feed and by
@@ -177,8 +182,8 @@ The apartment is under More, for members only
 there is never a sixth tab.
 
 - **Before the tabs**
-  - Sign in: email address, then the 6-digit code, then (first time only) the
-    profile
+  - Sign in: phone number (or "Use email instead": email address), then the
+    6-digit code, then (first time only) the profile
 - **Home**, built in code because it shows each person what is waiting on him
   ([07](07-pages-and-menu.md))
   - Waiting on you, which depends on the role: a newcomer's request, a
