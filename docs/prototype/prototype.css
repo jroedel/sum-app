@@ -319,6 +319,10 @@ a { color: var(--primary); }
 
 .field input.code { font-size: 28px; letter-spacing: .3em; text-align: center; }
 .optional { font-weight: 400; color: var(--ink-muted); font-size: 15px; }
+.field-hint { font-weight: 400; color: var(--ink-muted); font-size: 15px; }
+/* "Use email instead" and its kin are the way out when texts don't arrive,
+   so they read as links, not as more of the muted sentence around them. */
+.sign-in .muted .link-button { color: var(--primary); }
 .check { display: flex; gap: var(--space-3); align-items: flex-start; min-height: 48px; }
 .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--primary); flex: none; }
 .row.wrap { flex-wrap: wrap; }

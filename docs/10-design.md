@@ -291,7 +291,8 @@ short.
 | A step due soon | Choose next semester's meeting day. Due Friday. |
 | An overdue step | Overnight not scheduled yet. Talk to your mentor this week. |
 | Empty | Nothing on the apartment schedule this week. |
-| Sign-in email | Your SUM sign-in code is 482 913. It works for 10 minutes. If you didn't ask for it, ignore this email. |
+| Sign-in text | Your SUM verification code is: 482913 (Twilio Verify's wording; the app sets only "SUM", [03](03-accounts-and-access.md#why-twilio-verify-and-not-the-branchs-own-number)) |
+| Sign-in email, the backup | Your SUM sign-in code is 482 913. It works for 10 minutes. If you didn't ask for it, ignore this email. |
 
 (Names and groups in examples are invented.)
 

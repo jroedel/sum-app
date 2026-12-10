@@ -51,8 +51,11 @@ lists it here, so it is not mistaken for a decision:
 - **Bumping** a booking (the core team's and the priests' power) is shown for
   the secretary, on anything but a life group's meeting.
 - **Signing in:** the name is asked as first and last, and only the first is
-  required. The phone being optional is the mock-up's guess. Four codes per
-  address is the mock-up's "a few times an hour" (doc 03), counted per visit.
+  required. The profile asks for whichever of phone and email he didn't sign
+  in with: the email is required (it is his backup, doc 04), the phone is
+  optional for a man who came by email. Four codes per number or address is
+  the mock-up's "a few times an hour" (doc 03), counted per visit. The real
+  text's wording is Twilio Verify's, which the mock-up doesn't draw.
 - **Dues:** the payment page stands for the drop-in forms dues form; the
   mock-up's semester is Fall 2026, past its week 6, so Mateo's unpaid dues
   show him out of good standing. Settling a semester by hand asks for a note.
@@ -76,12 +79,14 @@ Their emails are at example.org and their phone numbers in 555-0100 to
 ## Clicking through the flows
 
 **Flow 1, signing in.** **More → Sign out** opens it, with no tabs. The code
-is always **246810**, and a note on the screen says so. Any address signs up:
-after the code comes the profile, then Home as a newcomer.
-**mateo@example.org** (a member) and **daniel@example.org** (the secretary)
-skip the profile. A wrong code says how many tries are left; after five, or
-after "Pretend 10 minutes have passed", it asks for a new code; a fifth "Send
-a new code" is refused.
+is always **246810**, and a note on the screen says so. Any US number signs
+up: after the code comes the profile, then Home as a newcomer. **Use email
+instead**, on the first screen or as "No text?" while waiting for a code, does
+the same by email; a number starting with another country code is sent
+there. **(512) 555-0102** or **mateo@example.org** (a member) and **(512)
+555-0189** or **daniel@example.org** (the secretary) skip the profile. A wrong
+code says how many tries are left; after five, or after "Pretend 10 minutes
+have passed", it asks for a new code; a fifth "Send a new code" is refused.
 
 **Flow 2, a request to join.** Lucas, the newcomer, has one request in this
 browser. Choosing **Newcomer, no request** starts him over. He opens a group

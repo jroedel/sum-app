@@ -5,8 +5,9 @@
 
 ## Decided (2026-11-19)
 
-- **Sign-in is a 6-digit code sent by email.** There are no passwords, no
-  sign-in links, and no single sign-on (no "Sign in with Google").
+- **Sign-in is a 6-digit code.** There are no passwords, no sign-in links,
+  and no single sign-on (no "Sign in with Google"). (Sent by email when
+  decided; by text since 2026-12-02, [below](#decided-2026-12-02).)
 - **Anyone can sign up and start using the app at once.** A new account does
   not wait on anyone's approval. It starts as a **newcomer**.
 - **The secretary** keeps the roster, and reaches out to each new sign-up
@@ -32,18 +33,72 @@ Working decisions, to build from until the stakeholders have looked at them
   is told who signed up the semester before and never came through, and he
   **deactivates** them. Deactivating is reversible; the record stays.
 - **A bot check at sign-up:** a challenge such as Cloudflare Turnstile on the
-  email step, before a code is sent. It loads a script from Cloudflare, so the
+  phone and email steps, before a code is sent. It loads a script from Cloudflare, so the
   sign-in page's Content-Security-Policy must allow it, and a privacy notice
   must say so.
 - **The name stays "newcomer".**
 
+## Decided (2026-12-02)
+
+- **The code comes by text message**, sent through **Twilio Verify**, to a
+  US phone number. Students read texts before email, and an iPhone offers
+  a texted code above the keyboard, so nobody has to switch apps.
+- **Email is the backup.** "Use email instead" sends the code by email, as
+  the plan had it before. It covers a man abroad over a break whose phone
+  takes no texts, a student without a US number, and Twilio being down.
+- **Passkeys come after the MVP** ([11](11-later.md)), so that the domain
+  they are tied to can be decided first.
+
 ## Signing in
 
-A person enters their email address, receives a 6-digit code, and types it
-in. Signing up and signing in are the same steps; the first time, the app
-then asks for the profile in [04](04-roster-and-life-groups.md).
+A person enters their phone number, receives a 6-digit code by text, and
+types it in. Signing up and signing in are the same steps; the first time,
+the app then asks for the profile in [04](04-roster-and-life-groups.md).
 
-**Why a code and not a link.** A link only works on the device where the
+The same screen has **"Use email instead"**: the person enters an email
+address and the code comes by email. An account is found by either one, so
+a man who signed up with his phone signs in by email with the address in his
+profile, and a man without a US number can sign up by email alone.
+
+Being locked out takes two things at once: being signed out on this device,
+which is rare because sign-in lasts months, and the texts not arriving. The
+email backup is for that moment, which is most likely over a break abroad,
+a few times a year.
+
+### Why Twilio Verify, and not the branch's own number
+
+The branch's Twilio number sends its notifications
+([02](02-architecture.md#notifications)). Sign-in codes go through Twilio's
+Verify service instead (decided 2026-12-02):
+
+- **The texting campaign stays as it is.** The number's approved campaign
+  describes event texts; codes are a different use, and sending them from
+  that number would mean sending the campaign back to carrier review, with
+  sign-in waiting on it.
+- **Fraud protection is included.** A public form that texts any number is
+  a target for "SMS pumping", where texts are triggered to numbers that earn
+  the fraudster money. Verify's Fraud Guard blocks it, on top of the bot
+  check and the limits below.
+- **A STOP doesn't lock anyone out.** A man who replies STOP to the
+  branch's reminders blocks texts from that number. Verify sends from
+  others, so his codes still arrive.
+- **The cost is small.** In October 2026 it was $0.05 per completed sign-in
+  plus $0.0083 per text, about 6¢ each, and **the budget is $20 a year**,
+  roughly 340 sign-ins. A failed or abandoned sign-in still pays for its text.
+  A spending alert in Twilio says when the year's $20 is near.
+
+What it costs in design: **the text's wording is Verify's** ("Your SUM
+verification code is: 482913"); the app sets only the name. So the text
+can't carry the line that ties a code to the app's domain (`@app.sumatx.us
+#482913`). An iPhone still offers the code from Messages; it just isn't
+limited to this app's page.
+
+The email backup is sent by the app itself, through the server's mail
+([02](02-architecture.md#sending-email)), not through Verify, whose email
+channel needs a SendGrid account.
+
+**Why a code and not a link.** This was decided for email, and holds for
+texts too. A link only works on the device where the
 email is opened. A person signing in on a laptop who reads Gmail on their
 phone ends up signed in on the wrong device, or confused. A code works
 anywhere they can read their email. It matters even more on an iPhone: an app
@@ -56,12 +111,20 @@ one approach that signs in the app itself.
 - A code is valid for 10 minutes and works once.
 - Asking for a new code cancels the old one.
 - After 5 wrong tries the code stops working and a new one must be requested.
-- Codes for one address can be requested only a few times an hour, so the app
-  cannot be used to flood someone's inbox.
+- Codes for one number or address can be requested only a few times an hour,
+  so the app cannot be used to flood someone's phone or inbox, or to run up
+  the Twilio bill.
+- Only US numbers (+1) are accepted for texts. Anyone else uses email.
+- For texted codes, Verify keeps the code, its 10 minutes and its tries.
+  Its own settings are to be set to the rules above, or the rules changed to
+  what Verify does.
 - A person stays signed in on a device for a long time (months), so codes are
   rare. Signing out, or the secretary deactivating the account, ends it.
 - The email says only the code, what it is for, and that it can be ignored if
   the person did not ask for it.
+- **If a man loses his number** and his email no longer works either, the
+  secretary changes the number on his account, after confirming it is him
+  outside the app.
 
 ## Newcomers and members
 
@@ -85,7 +148,8 @@ apartment, but they can take part in events.
 ### A newcomer could be anyone
 
 **Assume a newcomer may be a bot, or a stranger.** The sign-in code proves
-only that someone can read an inbox. Anyone can create an email address, and
+only that someone can read a phone's texts or an inbox. A phone number is a
+little harder to come by than an email address, but neither is hard, and
 signing up needs no approval. So the rule for designing anything a newcomer
 can see is: **would we put it on sumatx.us?** If not, it is for members.
 
@@ -96,7 +160,7 @@ What follows from this:
   Email, phone and photos are for members (decided 2026-11-22, for review).
   What he sees of **who's going** to an event is still proposed: first names.
 - The limits on requesting codes ([above](#proposed-details-to-confirm)), and
-  the bot check on the email step, slow down mass sign-ups.
+  the bot check on the phone and email steps, slow down mass sign-ups.
 - **The mentors' approval** is the real check: a mentor approves only someone
   he knows, and only a man in a group can pay dues and become a member.
 - The secretary's outreach to each new sign-up, outside the app, is also how
@@ -234,3 +298,14 @@ part they need: signing in, and seeing the groups they mentor. The wider
 - What to call the kind of account a priest or alum mentor has.
 - What a newcomer sees of **who's going** to an event (proposed: first
   names).
+- **Whether Verify really needs no campaign** of its own. Twilio's pages
+  describe Verify's numbers as managed by Twilio, but none read so far says
+  in so many words that a customer registers nothing for US texts. To
+  confirm with Twilio before building.
+- Whether Verify can be held to **US numbers only** on Twilio's side, or
+  only by the app refusing other numbers.
+- **The email in a profile before it is used.** The email backup sends to
+  the address in the profile, which nobody has checked until a code sent to
+  it is used. A typo means no backup. And if a man types someone else's
+  address, that person can't sign up with it. Confirm the address once
+  at sign-up (another code), or let the first sign-in by email confirm it?
